@@ -12,6 +12,10 @@ export type {
   UpdateUserInput,
   OtpVerificationInput,
   SendOtpInput,
+  BlacklistUserInput,
+  AdminUserInput,
+  UserFilterInput,
+  LoginInput,
 } from "./user.schema";
 
 export type {
@@ -53,4 +57,5 @@ export type {
   AddItemsToRestaurantInput,
   RemoveItemsFromRestaurantInput,
   UpdateBankDetailsInput,
+  BlacklistRestaurantInput,
 } from "./restaurant.schema";

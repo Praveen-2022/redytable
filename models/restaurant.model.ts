@@ -19,6 +19,9 @@ export interface IRestaurant extends Document {
   bankDetails: BankDetails;
   items: mongoose.Types.ObjectId[];
   orders: mongoose.Types.ObjectId[];
+  isBlacklisted: boolean;
+  isVerified: "verified" | "rejected" | "pending";
+  rejectionReason?: string;
 }
 
 const bankDetailsSchema = new Schema<BankDetails>({
@@ -104,6 +107,21 @@ const restaurantSchema = new Schema<IRestaurant>(
         ref: "Order",
       },
     ],
+    isBlacklisted: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    isVerified: {
+      type: String,
+      enum: ["verified", "rejected", "pending"],
+      default: "pending",
+      index: true,
+    },
+    rejectionReason: {
+      type: String,
+      trim: true,
+    },
   },
   {
     timestamps: true,
@@ -113,6 +131,32 @@ const restaurantSchema = new Schema<IRestaurant>(
 // Compound indexes for better query performance
 restaurantSchema.index({ name: 1, owner: 1 });
 restaurantSchema.index({ phoneNumber: 1, whatsappNumber: 1 });
+restaurantSchema.index({ isBlacklisted: 1, name: 1 });
+restaurantSchema.index({ isVerified: 1, createdAt: -1 });
+
+// Method to blacklist restaurant
+restaurantSchema.methods.blacklist = function () {
+  this.isBlacklisted = true;
+  return this.save();
+};
+
+// Method to unblacklist restaurant
+restaurantSchema.methods.unblacklist = function () {
+  this.isBlacklisted = false;
+  return this.save();
+};
+
+// Method to verify restaurant
+restaurantSchema.methods.verify = function () {
+  this.isVerified = "verified";
+  return this.save();
+};
+
+// Method to reject restaurant
+restaurantSchema.methods.reject = function () {
+  this.isVerified = "rejected";
+  return this.save();
+};
 
 export const Restaurant = mongoose.model<IRestaurant>(
   "Restaurant",

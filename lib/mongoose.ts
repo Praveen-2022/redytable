@@ -18,7 +18,7 @@ declare global {
 }
 
 // Global variable to cache the connection
-let cachedMain: MongooseCache = global.mongoose || {
+const cachedMain: MongooseCache = global.mongoose || {
   conn: null,
   promise: null,
 };

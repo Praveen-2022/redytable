@@ -1,0 +1,1224 @@
+{
+  "info": {
+    "name": "RedyTable Complete Testing",
+    "description": "Complete testing suite for RedyTable backend API with all scenarios and endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "phoneNumber",
+      "value": "1234567890",
+      "type": "string"
+    },
+    {
+      "key": "otp",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "restaurantId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminPhoneNumber",
+      "value": "9876543210",
+      "type": "string"
+    },
+    {
+      "key": "adminOtp",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "jwtToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "🔐 Authentication Flow",
+      "item": [
+        {
+          "name": "1. User Signup",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success field\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"Response has OTP\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('otp');",
+                  "    if (jsonData.data.otp) {",
+                  "        pm.environment.set(\"otp\", jsonData.data.otp);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"Response has userId\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('userId');",
+                  "    if (jsonData.data.userId) {",
+                  "        pm.environment.set(\"userId\", jsonData.data.userId);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"phoneNumber\": \"{{phoneNumber}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "signup"]
+            }
+          }
+        },
+        {
+          "name": "2. Verify Signup OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"User is verified\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.user.isVerified).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"Response has user data\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.user).to.have.property('_id');",
+                  "    pm.expect(jsonData.data.user).to.have.property('name');",
+                  "    pm.expect(jsonData.data.user).to.have.property('phoneNumber');",
+                  "});",
+                  "",
+                  "// Extract JWT token from cookies",
+                  "const cookies = pm.response.headers.get('Set-Cookie');",
+                  "if (cookies) {",
+                  "    const tokenMatch = cookies.match(/token=([^;]+)/);",
+                  "    if (tokenMatch) {",
+                  "        pm.environment.set(\"jwtToken\", tokenMatch[1]);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"otp\": \"{{otp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify-signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "verify-signup"]
+            }
+          }
+        },
+        {
+          "name": "3. Send Login OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"OTP sent successfully\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('message');",
+                  "    pm.expect(jsonData.data.message).to.include('OTP sent successfully');",
+                  "});",
+                  "",
+                  "pm.test(\"Response has phone number\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('phoneNumber');",
+                  "});",
+                  "",
+                  "// Note: OTP is not returned in response for security",
+                  "// Check console logs for OTP in development mode",
+                  "console.log('OTP not returned in response for security. Check server console logs for OTP.');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"{{phoneNumber}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/send-login-otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "send-login-otp"]
+            }
+          }
+        },
+        {
+          "name": "4. Login (Verify OTP)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Login successful\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.message).to.include(\"Login successful\");",
+                  "});",
+                  "",
+                  "// Extract JWT token from cookies",
+                  "const cookies = pm.response.headers.get('Set-Cookie');",
+                  "if (cookies) {",
+                  "    const tokenMatch = cookies.match(/token=([^;]+)/);",
+                  "    if (tokenMatch) {",
+                  "        pm.environment.set(\"jwtToken\", tokenMatch[1]);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"otp\": \"{{otp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "5. Get Current User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"User is authenticated\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.isAuthenticated).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "6. Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏪 Restaurant Management",
+      "item": [
+        {
+          "name": "1. Create Restaurant (with files)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Restaurant created successfully\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('_id');",
+                  "    pm.expect(jsonData.data.isVerified).to.equal('pending');",
+                  "    if (jsonData.data._id) {",
+                  "        pm.environment.set(\"restaurantId\", jsonData.data._id);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"Files uploaded successfully\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.fssaiPhotoSrc).to.include('cloudinary');",
+                  "    pm.expect(jsonData.data.panCardPhotoSrc).to.include('cloudinary');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Test Restaurant",
+                  "type": "text"
+                },
+                {
+                  "key": "restaurantAddress",
+                  "value": "123 Test Street, Test City",
+                  "type": "text"
+                },
+                {
+                  "key": "whatsappNumber",
+                  "value": "9876543210",
+                  "type": "text"
+                },
+                {
+                  "key": "phoneNumber",
+                  "value": "9876543210",
+                  "type": "text"
+                },
+                {
+                  "key": "ownerAddress",
+                  "value": "456 Owner Street, Owner City",
+                  "type": "text"
+                },
+                {
+                  "key": "timing",
+                  "value": "9:00 AM - 10:00 PM",
+                  "type": "text"
+                },
+                {
+                  "key": "fssaiPhoto",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "panCardPhoto",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "bankDetails[accountName]",
+                  "value": "Test Account",
+                  "type": "text"
+                },
+                {
+                  "key": "bankDetails[accountNumber]",
+                  "value": "1234567890",
+                  "type": "text"
+                },
+                {
+                  "key": "bankDetails[ifscCode]",
+                  "value": "TEST0001234",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/restaurant/data",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "restaurant", "data"]
+            }
+          }
+        },
+        {
+          "name": "2. Get Restaurant Data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Restaurant data retrieved\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('name');",
+                  "    pm.expect(jsonData.data).to.have.property('isVerified');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/restaurant/data?ownerId={{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "restaurant", "data"],
+              "query": [
+                {
+                  "key": "ownerId",
+                  "value": "{{userId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Update Restaurant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Restaurant updated\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.name).to.equal('Updated Test Restaurant');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Test Restaurant\",\n  \"timing\": \"10:00 AM - 11:00 PM\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/restaurant/data?restaurantId={{restaurantId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "restaurant", "data"],
+              "query": [
+                {
+                  "key": "restaurantId",
+                  "value": "{{restaurantId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🍽️ Menu Item Management",
+      "item": [
+        {
+          "name": "1. Create Menu Items (Bulk)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Items created successfully\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "    pm.expect(jsonData.data.length).to.be.greaterThan(0);",
+                  "    if (jsonData.data[0] && jsonData.data[0]._id) {",
+                  "        pm.environment.set(\"itemId\", jsonData.data[0]._id);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurantId\": \"{{restaurantId}}\",\n  \"items\": [\n    {\n      \"foodItem\": \"Chicken Burger\",\n      \"time\": \"15 minutes\",\n      \"price\": 299,\n      \"vegNonVeg\": \"non-veg\",\n      \"imageSrc\": [\n        \"https://res.cloudinary.com/your-cloud/image/upload/burger1.jpg\"\n      ]\n    },\n    {\n      \"foodItem\": \"Veg Pizza\",\n      \"time\": \"20 minutes\",\n      \"price\": 199,\n      \"vegNonVeg\": \"veg\",\n      \"imageSrc\": [\n        \"https://res.cloudinary.com/your-cloud/image/upload/pizza1.jpg\"\n      ]\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/restaurant/item",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "restaurant", "item"]
+            }
+          }
+        },
+        {
+          "name": "2. Get Restaurant Items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Items retrieved successfully\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/restaurant/item?restaurantId={{restaurantId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "restaurant", "item"],
+              "query": [
+                {
+                  "key": "restaurantId",
+                  "value": "{{restaurantId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Update Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Item updated successfully\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.price).to.equal(349);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"foodItem\": \"Updated Chicken Burger\",\n  \"price\": 349,\n  \"time\": \"18 minutes\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/restaurant/item?itemId={{itemId}}&action=update",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "restaurant", "item"],
+              "query": [
+                {
+                  "key": "itemId",
+                  "value": "{{itemId}}"
+                },
+                {
+                  "key": "action",
+                  "value": "update"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Toggle Item Availability",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Availability toggled\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.isAvailable).to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isAvailable\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/restaurant/item?itemId={{itemId}}&action=toggle-availability",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "restaurant", "item"],
+              "query": [
+                {
+                  "key": "itemId",
+                  "value": "{{itemId}}"
+                },
+                {
+                  "key": "action",
+                  "value": "toggle-availability"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👑 Admin Operations",
+      "item": [
+        {
+          "name": "1. Admin Signup",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "if (pm.response.json().data.otp) {",
+                  "    pm.environment.set(\"adminOtp\", pm.response.json().data.otp);",
+                  "}",
+                  "",
+                  "if (pm.response.json().data.userId) {",
+                  "    pm.environment.set(\"adminUserId\", pm.response.json().data.userId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin User\",\n  \"phoneNumber\": \"{{adminPhoneNumber}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "signup"]
+            }
+          }
+        },
+        {
+          "name": "2. Admin Send Login OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"OTP sent successfully\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('message');",
+                  "    pm.expect(jsonData.data.message).to.include('OTP sent successfully');",
+                  "});",
+                  "",
+                  "// Note: OTP is not returned in response for security",
+                  "// Check console logs for OTP in development mode",
+                  "console.log('Admin OTP not returned in response for security. Check server console logs for OTP.');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"{{adminPhoneNumber}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/send-login-otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "send-login-otp"]
+            }
+          }
+        },
+        {
+          "name": "3. Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Extract JWT token from cookies",
+                  "const cookies = pm.response.headers.get('Set-Cookie');",
+                  "if (cookies) {",
+                  "    const tokenMatch = cookies.match(/token=([^;]+)/);",
+                  "    if (tokenMatch) {",
+                  "        pm.environment.set(\"jwtToken\", tokenMatch[1]);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"{{adminPhoneNumber}}\",\n  \"otp\": \"{{adminOtp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "4. Get Pending Restaurants",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Pagination data present\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('pagination');",
+                  "    pm.expect(jsonData.data.pagination).to.have.property('page');",
+                  "    pm.expect(jsonData.data.pagination).to.have.property('total');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "verify"]
+            }
+          }
+        },
+        {
+          "name": "5. Reject Restaurant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Restaurant rejected\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.isVerified).to.equal('rejected');",
+                  "    pm.expect(jsonData.data.rejectionReason).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurantId\": \"{{restaurantId}}\",\n  \"action\": \"reject\",\n  \"reason\": \"Invalid FSSAI certificate. Please provide a valid certificate.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "verify"]
+            }
+          }
+        },
+        {
+          "name": "6. Get Rejected Restaurants",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Rejected restaurants retrieved\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.restaurants).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/verify?status=rejected",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "verify"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "rejected"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔄 Reapplication Flow",
+      "item": [
+        {
+          "name": "1. Check Restaurant Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Can reapply if rejected\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data.status === 'rejected') {",
+                  "        pm.expect(jsonData.data.canReapply).to.be.true;",
+                  "        pm.expect(jsonData.data.rejectionReason).to.be.a('string');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/restaurant/reapply",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "restaurant", "reapply"]
+            }
+          }
+        },
+        {
+          "name": "2. Reapply Restaurant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Reapplication successful\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.isVerified).to.equal('pending');",
+                  "    pm.expect(jsonData.data.rejectionReason).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Corrected Test Restaurant",
+                  "type": "text"
+                },
+                {
+                  "key": "restaurantAddress",
+                  "value": "Updated Test Street, Test City",
+                  "type": "text"
+                },
+                {
+                  "key": "whatsappNumber",
+                  "value": "9876543210",
+                  "type": "text"
+                },
+                {
+                  "key": "phoneNumber",
+                  "value": "9876543210",
+                  "type": "text"
+                },
+                {
+                  "key": "ownerAddress",
+                  "value": "Updated Owner Street, Owner City",
+                  "type": "text"
+                },
+                {
+                  "key": "timing",
+                  "value": "9:00 AM - 10:00 PM",
+                  "type": "text"
+                },
+                {
+                  "key": "fssaiPhoto",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "panCardPhoto",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "bankDetails[accountName]",
+                  "value": "Corrected Account",
+                  "type": "text"
+                },
+                {
+                  "key": "bankDetails[accountNumber]",
+                  "value": "1234567890",
+                  "type": "text"
+                },
+                {
+                  "key": "bankDetails[ifscCode]",
+                  "value": "TEST0001234",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/restaurant/reapply",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "restaurant", "reapply"]
+            }
+          }
+        },
+        {
+          "name": "3. Admin Verify Reapplication",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Restaurant verified\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.isVerified).to.equal('verified');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurantId\": \"{{restaurantId}}\",\n  \"action\": \"verify\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "verify"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "❌ Error Scenarios",
+      "item": [
+        {
+          "name": "1. Invalid OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message present\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"otp\": \"000000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify-signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "verify-signup"]
+            }
+          }
+        },
+        {
+          "name": "2. Create Restaurant Without Files",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Test Restaurant",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/restaurant/data",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "restaurant", "data"]
+            }
+          }
+        },
+        {
+          "name": "3. Access Admin Route Without Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "verify"]
+            }
+          }
+        },
+        {
+          "name": "4. Reapply Without Rejection",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Test",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/restaurant/reapply",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "restaurant", "reapply"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

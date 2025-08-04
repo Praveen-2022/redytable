@@ -1,0 +1,291 @@
+{
+  "info": {
+    "name": "RedyTable API",
+    "description": "Complete testing for RedyTable restaurant management system",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Send OTP for Signup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"9876543210\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/send-otp",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "send-otp"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"OTP is included in response\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.data.otp).to.be.a('string');",
+                  "    pm.expect(response.data.otp).to.have.lengthOf(6);",
+                  "});",
+                  "",
+                  "// Store OTP for next request",
+                  "if (pm.response.json().data.otp) {",
+                  "    pm.environment.set(\"otp\", pm.response.json().data.otp);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Signup with OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"9876543210\",\n  \"otp\": \"{{otp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/verify-signup",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "verify-signup"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"User is verified\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.data.user.isVerified).to.be.true;",
+                  "});",
+                  "",
+                  "// Store auth cookies",
+                  "const cookies = pm.response.headers.get(\"Set-Cookie\");",
+                  "if (cookies) {",
+                  "    pm.environment.set(\"auth_cookies\", cookies);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "{{auth_cookies}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send OTP for Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"9876543210\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/send-otp",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "send-otp"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Store new OTP for login",
+                  "if (pm.response.json().data.otp) {",
+                  "    pm.environment.set(\"login_otp\", pm.response.json().data.otp);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login with OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"9876543210\",\n  \"otp\": \"{{login_otp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Restaurant Management",
+      "item": [
+        {
+          "name": "Create Restaurant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{auth_cookies}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pizza Palace\",\n  \"restaurantAddress\": \"123 Main Street, Downtown, City 12345\",\n  \"whatsappNumber\": \"9876543210\",\n  \"phoneNumber\": \"9876543210\",\n  \"ownerAddress\": \"456 Owner Street, Residential Area, City 12345\",\n  \"timing\": \"10:00 AM - 10:00 PM\",\n  \"fssaiPhotoSrc\": \"https://example.com/fssai-certificate.jpg\",\n  \"panCardPhotoSrc\": \"https://example.com/pan-card.jpg\",\n  \"bankDetails\": {\n    \"accountName\": \"Pizza Palace\",\n    \"accountNumber\": \"1234567890\",\n    \"ifscCode\": \"SBIN0001234\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/restaurant/data",
+              "host": ["{{base_url}}"],
+              "path": ["restaurant", "data"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Restaurant created successfully\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.name).to.eql(\"Pizza Palace\");",
+                  "});",
+                  "",
+                  "// Store restaurant ID",
+                  "if (pm.response.json().data._id) {",
+                  "    pm.environment.set(\"restaurant_id\", pm.response.json().data._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Restaurant Data",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "{{auth_cookies}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/restaurant/data?ownerId={{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["restaurant", "data"],
+              "query": [
+                {
+                  "key": "ownerId",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Error Testing",
+      "item": [
+        {
+          "name": "Test Invalid OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"9876543210\",\n  \"otp\": \"000000\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
