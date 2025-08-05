@@ -1,14 +1,14 @@
 import AuthForm from "@/components/auth/AuthForm";
 import React from "react";
 
-function page() {
+function AuthPage() {
   return (
-    <div className="w-screen min-h-screen flex items-center justify-center bg-white">
-      <img src="/media/logo.jpg" alt="logo" className="w-10 h-10" />
-      <h3 className="text-2xl font-bold">Fresh food delivered in minutes</h3>
-      <AuthForm />
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center py-8 px-4">
+      <div className="w-full max-w-md">
+        <AuthForm />
+      </div>
     </div>
   );
 }
 
-export default page;
+export default AuthPage;

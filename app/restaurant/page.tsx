@@ -13,7 +13,7 @@ function page() {
             Register your Restaurant and Cafe
           </button>
         </Link>
-        <Link href="/auth">
+        <Link href="/auth?referrer=/restaurant">
           <button className="bg-[#A084CA] w-100 text-white px-4 py-2 rounded-md">
             Login
           </button>
@@ -22,5 +22,4 @@ function page() {
     </div>
   );
 }
-
 export default page;
