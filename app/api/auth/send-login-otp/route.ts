@@ -8,7 +8,7 @@ import {
   unauthorizedResponse,
 } from "@/lib/api-response";
 import { sendOtpSchema, SendOtpInput } from "@/schemas/user.schema";
-import { whatsappService } from "@/lib/whatsapp";
+import { smsService } from "@/lib/sms-service";
 
 /**
  * POST /api/auth/send-login-otp
@@ -78,11 +78,11 @@ export async function POST(request: NextRequest) {
       updatedUser?.otpExpiry
     );
 
-    // Send OTP via WhatsApp (or mock if not configured)
-    console.log("📱 Sending OTP via WhatsApp...");
-    const otpSent = await whatsappService.sendOTP(phoneNumber, otp, "login");
-    const isConfigured = whatsappService.isConfigured();
-    console.log("📱 WhatsApp service status:", {
+    // Send OTP via SMS (or mock if not configured)
+    console.log("📱 Sending OTP via SMS...");
+    const otpSent = await smsService.sendOTP(phoneNumber, otp, "login");
+    const isConfigured = smsService.isConfigured();
+    console.log("📱 SMS service status:", {
       isConfigured,
       otpSent,
       phoneNumber,
@@ -92,13 +92,13 @@ export async function POST(request: NextRequest) {
     let message: string;
     if (isConfigured && otpSent) {
       message =
-        "OTP sent successfully to your WhatsApp. Please verify to login.";
+        "OTP sent successfully to your mobile number. Please verify to login.";
     } else if (!isConfigured) {
       message =
         "OTP sent successfully. Please check the console for OTP and verify to login.";
     } else {
       message =
-        "OTP sent successfully. Please check your WhatsApp or contact support if not received.";
+        "OTP sent successfully. Please check your SMS or contact support if not received.";
     }
 
     console.log("✅ Login OTP sent successfully");
@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
         message,
         phoneNumber,
         otpSent,
-        whatsappConfigured: isConfigured,
+        smsConfigured: isConfigured,
       },
       "Login OTP sent successfully"
     );

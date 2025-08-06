@@ -86,7 +86,7 @@ userSchema.index({ isVerified: 1, isBlacklisted: 1 });
 // Method to set OTP with expiry
 userSchema.methods.setOTP = async function (otp: string): Promise<IUser> {
   this.otp = otp;
-  this.otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes for development
+  this.otpExpiry = new Date(Date.now() + 2 * 60 * 1000); // 2 minutes for SMS
   return await this.save();
 };
 

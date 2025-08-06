@@ -58,8 +58,8 @@ export async function PUT(
         })`
       );
 
-      // TODO: Send notification to restaurant owner via WhatsApp/SMS
-      // This could be implemented using the existing WhatsApp service
+      // TODO: Send notification to restaurant owner via SMS
+      // This could be implemented using the existing SMS service
       // await notifyRestaurantOwner((restaurant.owner as any).phoneNumber, restaurant.name, rejectionReason);
     } else if (isVerified === "verified") {
       restaurant.rejectionReason = undefined;

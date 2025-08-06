@@ -7,7 +7,7 @@ import {
   validationErrorResponse,
 } from "@/lib/api-response";
 import { createUserSchema, CreateUserInput } from "@/schemas/user.schema";
-import { whatsappService } from "@/lib/whatsapp";
+import { smsService } from "@/lib/sms-service";
 
 /**
  * POST /api/auth/signup
@@ -77,11 +77,11 @@ export async function POST(request: NextRequest) {
     await newUser.setOTP(otp);
     console.log("✅ OTP set successfully, expiry:", newUser.otpExpiry);
 
-    // Send OTP via WhatsApp (or mock if not configured)
-    console.log("📱 Sending OTP via WhatsApp...");
-    const otpSent = await whatsappService.sendOTP(phoneNumber, otp, "signup");
-    const isConfigured = whatsappService.isConfigured();
-    console.log("📱 WhatsApp service status:", {
+    // Send OTP via SMS (or mock if not configured)
+    console.log("📱 Sending OTP via SMS...");
+    const otpSent = await smsService.sendOTP(phoneNumber, otp, "signup");
+    const isConfigured = smsService.isConfigured();
+    console.log("📱 SMS service status:", {
       isConfigured,
       otpSent,
       phoneNumber,
@@ -91,20 +91,20 @@ export async function POST(request: NextRequest) {
     let message: string;
     if (isConfigured && otpSent) {
       message =
-        "User created successfully. Please verify your phone number with the OTP sent to your WhatsApp.";
+        "User created successfully. Please verify your phone number with the OTP sent to your mobile number.";
     } else if (!isConfigured) {
       message =
         "User created successfully. Please check the console for OTP and verify your phone number.";
     } else {
       message =
-        "User created successfully. Please check your WhatsApp for OTP or contact support if not received.";
+        "User created successfully. Please check your SMS for OTP or contact support if not received.";
     }
 
     const responseData = {
       message,
       userId: newUser._id,
       otpSent,
-      whatsappConfigured: isConfigured,
+      smsConfigured: isConfigured,
       // Include OTP in response for testing when not configured (remove in production)
       otp:
         !isConfigured && process.env.NODE_ENV === "development"
@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
     console.log("✅ Signup successful, response data:", {
       userId: newUser._id,
       otpSent,
-      whatsappConfigured: isConfigured,
+      smsConfigured: isConfigured,
       hasOtpInResponse: !!responseData.otp,
     });
 

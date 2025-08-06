@@ -79,7 +79,7 @@ const OtpForm: React.FC<OtpFormProps> = ({
       </h2>
 
       <p className="text-gray-600 text-center mb-6">
-        OTP has been sent to +91 {phoneNumber}
+        OTP has been sent to +91 {phoneNumber} via SMS
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-6">
