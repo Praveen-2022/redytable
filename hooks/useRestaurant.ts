@@ -35,22 +35,39 @@ const restaurantAPI = {
   },
 
   // Update restaurant
-  updateRestaurant: async (restaurantId: string, data: any) => {
-    const response = await fetch(
-      `/api/restaurant/data?restaurantId=${restaurantId}`,
-      {
+  updateRestaurant: async (
+    restaurantId: string,
+    data: any,
+    files?: FormData
+  ) => {
+    const url = `/api/restaurant/data?restaurantId=${restaurantId}`;
+
+    if (files) {
+      // If files are present, send FormData
+      const response = await fetch(url, {
+        method: "PUT",
+        body: files,
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to update restaurant");
+      }
+      return response.json();
+    } else {
+      // If no files, send JSON data
+      const response = await fetch(url, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to update restaurant");
       }
-    );
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || "Failed to update restaurant");
+      return response.json();
     }
-    return response.json();
   },
 
   // Get restaurant items
@@ -164,8 +181,15 @@ export const useUpdateRestaurant = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ restaurantId, data }: { restaurantId: string; data: any }) =>
-      restaurantAPI.updateRestaurant(restaurantId, data),
+    mutationFn: ({
+      restaurantId,
+      data,
+      files,
+    }: {
+      restaurantId: string;
+      data: any;
+      files?: FormData;
+    }) => restaurantAPI.updateRestaurant(restaurantId, data, files),
     onSuccess: (data, variables) => {
       // Invalidate and refetch restaurant data
       queryClient.invalidateQueries({ queryKey: ["restaurant"] });

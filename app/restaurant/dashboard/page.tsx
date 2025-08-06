@@ -128,32 +128,33 @@ function DashboardPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gray-50 py-8 px-4">
+      <div className="min-h-screen bg-gray-50 py-4 sm:py-8 px-4">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-[#F4F3F8] rounded-lg p-8 text-[#2E1A58] shadow-lg">
+          <div className="bg-[#F4F3F8] rounded-lg p-4 sm:p-8 text-[#2E1A58] shadow-lg">
             {/* Profile Details Section */}
             <div className="mb-8">
-              <div className="flex justify-between items-center mb-6">
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                 <h2 className="text-2xl font-bold text-[#2e1a58]">
                   Profile Details
                 </h2>
                 <button
                   onClick={handleEditProfile}
-                  className="bg-[#2e1a58] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-[#1a0f3a] transition-colors"
+                  className="bg-[#2e1a58] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-[#1a0f3a] transition-colors w-full sm:w-auto"
                 >
                   Edit Profile
                 </button>
               </div>
 
               {/* Verification Status */}
-              <div className="mb-6 p-4 bg-white border border-[#2e1a58] rounded-lg">
-                <div className="flex items-center justify-between">
+              <div className="mb-6 p-3 sm:p-4 bg-white border border-[#2e1a58] rounded-lg">
+                {/* Status Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                   <div className="flex items-center space-x-3">
                     <span className="text-[#2e1a58] font-medium">
                       Verification Status:
                     </span>
                     <span
-                      className={`px-3 py-1 rounded-full text-sm font-medium ${
+                      className={`px-3 py-1 rounded-full text-sm font-medium whitespace-nowrap ${
                         restaurantData.data.isVerified === "verified"
                           ? "bg-green-100 text-green-800 border border-green-200"
                           : restaurantData.data.isVerified === "rejected"
@@ -162,29 +163,96 @@ function DashboardPage() {
                       }`}
                     >
                       {restaurantData.data.isVerified === "verified"
-                        ? "✅ Verified"
+                        ? "Verified"
                         : restaurantData.data.isVerified === "rejected"
-                        ? "❌ Rejected"
-                        : "⏳ Pending Review"}
+                        ? "Rejected"
+                        : "Pending Review"}
                     </span>
                   </div>
-                  <div className="text-sm text-gray-600">
-                    {restaurantData.data.isVerified === "verified"
-                      ? "Your restaurant is verified and ready to accept orders"
-                      : restaurantData.data.isVerified === "rejected"
-                      ? "Your restaurant application was rejected"
-                      : "Your application is under review. This usually takes 1-2 business days"}
-                  </div>
                 </div>
-                {restaurantData.data.isVerified === "rejected" &&
-                  restaurantData.data.rejectionReason && (
-                    <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-md">
-                      <div className="text-sm text-red-800">
-                        <span className="font-medium">Rejection Reason:</span>{" "}
-                        {restaurantData.data.rejectionReason}
+
+                {/* Status Description */}
+                <div className="text-sm text-gray-600 mb-4">
+                  {restaurantData.data.isVerified === "verified"
+                    ? "Your restaurant is verified and ready to accept orders"
+                    : restaurantData.data.isVerified === "rejected"
+                    ? "Your restaurant application was rejected"
+                    : "Your application is under review. This usually takes 1-2 business days"}
+                </div>
+
+                {/* Rejection Details */}
+                {restaurantData.data.isVerified === "rejected" && (
+                  <div className="space-y-4">
+                    {restaurantData.data.rejectionReason && (
+                      <div className="p-3 bg-red-50 border border-red-200 rounded-md">
+                        <div className="text-sm text-red-800">
+                          <span className="font-medium">Rejection Reason:</span>{" "}
+                          {restaurantData.data.rejectionReason}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Re-application Guidance */}
+                    <div className="p-3 sm:p-4 bg-[#F4F3F8] border border-[#2e1a58] rounded-md">
+                      <div className="flex items-start space-x-3">
+                        <svg
+                          className="w-5 h-5 text-[#2e1a58] mt-0.5 flex-shrink-0"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                          />
+                        </svg>
+                        <div className="text-sm text-[#2e1a58]">
+                          <div className="font-medium mb-2">
+                            How to Re-apply:
+                          </div>
+                          <ul className="list-disc list-inside space-y-1 text-xs">
+                            <li>Review the rejection reason above</li>
+                            <li>
+                              Make the necessary corrections to your restaurant
+                              details
+                            </li>
+                            <li>
+                              Click "Edit Profile" to update your information
+                            </li>
+                            <li>
+                              Submit the updated application for re-verification
+                            </li>
+                          </ul>
+                        </div>
                       </div>
                     </div>
-                  )}
+
+                    {/* Action Button */}
+                    <div className="flex justify-center">
+                      <button
+                        onClick={handleEditProfile}
+                        className="bg-[#2e1a58] text-white px-6 py-3 rounded-md text-sm font-medium hover:bg-[#1a0f3a] transition-colors flex items-center space-x-2 w-full sm:w-auto justify-center"
+                      >
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                          />
+                        </svg>
+                        <span>Update & Re-apply</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -252,20 +320,22 @@ function DashboardPage() {
 
             {/* Business Revenue Section */}
             <div className="mb-8">
-              <h2 className="text-2xl font-bold text-[#2e1a58] mb-6">
-                Business Revenue
-              </h2>
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+                <h2 className="text-2xl font-bold text-[#2e1a58]">
+                  Business Revenue
+                </h2>
+              </div>
               <div className="bg-white border border-[#2e1a58] rounded-lg p-6">
-                <div className="flex justify-between items-start mb-4">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-4">
                   <h3 className="text-lg font-semibold text-[#2e1a58]">
                     Revenue Overview
                   </h3>
-                  <button className="bg-[#2e1a58] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-[#1a0f3a] transition-colors">
+                  <button className="bg-[#2e1a58] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-[#1a0f3a] transition-colors w-full sm:w-auto">
                     History
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
                   {/* Today */}
                   <div className="text-center p-4 bg-gray-50 rounded-lg">
                     <h4 className="text-[#2e1a58] font-semibold mb-2">Today</h4>
@@ -287,7 +357,7 @@ function DashboardPage() {
                   </div>
 
                   {/* This Month */}
-                  <div className="text-center p-4 bg-gray-50 rounded-lg">
+                  <div className="text-center p-4 bg-gray-50 rounded-lg sm:col-span-2 lg:col-span-1">
                     <h4 className="text-[#2e1a58] font-semibold mb-2">
                       This Month
                     </h4>

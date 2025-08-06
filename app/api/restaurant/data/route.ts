@@ -18,6 +18,7 @@ import {
 import { verifyRestaurantOwnerAuth } from "@/lib/admin-auth";
 import {
   handleMultipleFileUploads,
+  handleOptionalFileUploads,
   validateRequiredFiles,
   extractFormData,
 } from "@/lib/file-upload";
@@ -226,7 +227,6 @@ export async function POST(request: NextRequest) {
  */
 export async function PUT(request: NextRequest) {
   try {
-    const body = await request.json();
     const { searchParams } = new URL(request.url);
     const restaurantId = searchParams.get("restaurantId");
     const action = searchParams.get("action"); // 'update' or 'blacklist'
@@ -252,7 +252,8 @@ export async function PUT(request: NextRequest) {
 
       await dbConnect();
 
-      // Handle blacklist management
+      // Handle blacklist management - this still uses JSON
+      const body = await request.json();
       const validationResult = blacklistRestaurantSchema.safeParse(body);
       if (!validationResult.success) {
         return validationErrorResponse(
@@ -296,22 +297,90 @@ export async function PUT(request: NextRequest) {
 
     await dbConnect();
 
-    // Validate input data
-    const validationResult = updateRestaurantSchema.safeParse(body);
-    if (!validationResult.success) {
-      return validationErrorResponse(
-        "Invalid restaurant data",
-        validationResult.error.issues
-      );
-    }
+    // Check if request has files (FormData) or is JSON
+    const contentType = request.headers.get("content-type") || "";
+    let updateData: UpdateRestaurantInput;
 
-    const updateData: UpdateRestaurantInput = validationResult.data;
+    console.log("🔍 Content-Type:", contentType);
+    console.log("🔍 Is FormData:", contentType.includes("multipart/form-data"));
+
+    if (contentType.includes("multipart/form-data")) {
+      // Handle FormData with file uploads
+      console.log("📝 Processing FormData update request");
+
+      const formData = await request.formData();
+      console.log(
+        "📝 FormData entries:",
+        Array.from(formData.entries()).map(([key, value]) => [
+          key,
+          typeof value,
+        ])
+      );
+
+      // Handle optional file uploads
+      let fileUrls;
+      try {
+        fileUrls = await handleOptionalFileUploads(formData);
+        console.log("✅ Files uploaded successfully:", fileUrls);
+      } catch (uploadError) {
+        console.error("❌ File upload error:", uploadError);
+        return errorResponse(
+          "File upload failed: " + (uploadError as Error).message,
+          400
+        );
+      }
+
+      // Extract form data excluding files
+      const body = extractFormData(formData);
+
+      // Add file URLs if new files were uploaded
+      if (fileUrls.fssaiPhotoSrc) {
+        body.fssaiPhotoSrc = fileUrls.fssaiPhotoSrc.secure_url;
+      }
+      if (fileUrls.panCardPhotoSrc) {
+        body.panCardPhotoSrc = fileUrls.panCardPhotoSrc.secure_url;
+      }
+
+      console.log("📝 Parsed FormData:", body);
+
+      // Validate input data
+      const validationResult = updateRestaurantSchema.safeParse(body);
+      if (!validationResult.success) {
+        console.log("❌ Validation errors:", validationResult.error.issues);
+        return validationErrorResponse(
+          "Invalid restaurant data",
+          validationResult.error.issues
+        );
+      }
+
+      updateData = validationResult.data;
+    } else {
+      // Handle JSON data (no file uploads)
+      console.log("📝 Processing JSON update request");
+      const body = await request.json();
+      console.log("📝 JSON body:", body);
+
+      const validationResult = updateRestaurantSchema.safeParse(body);
+      if (!validationResult.success) {
+        console.log("❌ Validation errors:", validationResult.error.issues);
+        return validationErrorResponse(
+          "Invalid restaurant data",
+          validationResult.error.issues
+        );
+      }
+
+      updateData = validationResult.data;
+    }
 
     // Find and update restaurant
     const restaurant = await Restaurant.findByIdAndUpdate(
       restaurantId,
       {
-        $set: updateData,
+        $set: {
+          ...updateData,
+          isVerified: "pending", // Reset to pending when details are updated
+          rejectionReason: undefined, // Clear any previous rejection reason
+        },
         $currentDate: { updatedAt: true },
       },
       {
@@ -327,7 +396,10 @@ export async function PUT(request: NextRequest) {
       return notFoundResponse("Restaurant not found");
     }
 
-    return successResponse(restaurant, "Restaurant updated successfully");
+    return successResponse(
+      restaurant,
+      "Restaurant updated successfully. Your application has been resubmitted for verification."
+    );
   } catch (error) {
     console.error("PUT /api/restaurant/data error:", error);
 

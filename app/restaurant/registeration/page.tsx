@@ -99,7 +99,7 @@ function RequirementsPage() {
         restaurantAddress: restaurant.restaurantAddress || "",
         phoneNumber: restaurant.phoneNumber || "",
         timing: restaurant.timing || "",
-        ownerName: restaurant.ownerName || "",
+        ownerName: restaurant.owner.name || "",
         whatsappNumber: restaurant.whatsappNumber || "",
         ownerAddress: restaurant.ownerAddress || "",
         bankDetails: {
@@ -374,26 +374,46 @@ function RequirementsPage() {
 
       if (isEditMode && restaurantId) {
         // Update existing restaurant
-        await updateRestaurant.mutateAsync({
-          restaurantId: restaurantId,
-          data: {
-            name: formData.name,
-            restaurantAddress: formData.restaurantAddress,
-            phoneNumber: formData.phoneNumber,
-            timing: formData.timing,
-            ownerName: formData.ownerName,
-            whatsappNumber: formData.whatsappNumber,
-            ownerAddress: formData.ownerAddress,
-            bankDetails: formData.bankDetails,
-          },
-        });
-        setSuccessMessage("Restaurant updated successfully!");
+        const hasNewFiles = formData.fssaiPhoto || formData.panCardPhoto;
+
+        console.log("🔄 Update mode - hasNewFiles:", hasNewFiles);
+        console.log("🔄 FSSAI Photo:", formData.fssaiPhoto);
+        console.log("🔄 PAN Card Photo:", formData.panCardPhoto);
+
+        if (hasNewFiles) {
+          // If new files are present, send FormData
+          console.log("📁 Sending FormData with files");
+          await updateRestaurant.mutateAsync({
+            restaurantId: restaurantId,
+            data: {}, // Empty data object since we're sending FormData
+            files: submitFormData,
+          });
+        } else {
+          // If no new files, send JSON data
+          console.log("📝 Sending JSON data without files");
+          await updateRestaurant.mutateAsync({
+            restaurantId: restaurantId,
+            data: {
+              name: formData.name,
+              restaurantAddress: formData.restaurantAddress,
+              phoneNumber: formData.phoneNumber,
+              timing: formData.timing,
+              ownerName: formData.ownerName,
+              whatsappNumber: formData.whatsappNumber,
+              ownerAddress: formData.ownerAddress,
+              bankDetails: formData.bankDetails,
+            },
+          });
+        }
+        setSuccessMessage(
+          "Restaurant updated successfully! Your application has been resubmitted for verification."
+        );
         setShowSuccessMessage(true);
         setTimeout(() => {
           setShowSuccessMessage(false);
           // Redirect to dashboard after showing success message
           window.location.href = "/restaurant/dashboard";
-        }, 2000);
+        }, 3000);
       } else {
         // Create new restaurant
         await createRestaurant.mutateAsync(submitFormData);

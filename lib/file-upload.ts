@@ -73,6 +73,37 @@ export const handleMultipleFileUploads = async (formData: FormData) => {
   return uploads;
 };
 
+// Function to handle optional file uploads (for updates)
+export const handleOptionalFileUploads = async (formData: FormData) => {
+  const uploads: { [key: string]: any } = {};
+
+  // Handle FSSAI Photo (optional)
+  const fssaiPhoto = formData.get("fssaiPhoto") as File;
+  if (fssaiPhoto && fssaiPhoto.size > 0) {
+    if (!fssaiPhoto.type.startsWith("image/")) {
+      throw new Error("FSSAI Photo must be an image file");
+    }
+    if (fssaiPhoto.size > 5 * 1024 * 1024) {
+      throw new Error("FSSAI Photo must be less than 5MB");
+    }
+    uploads.fssaiPhotoSrc = await uploadToCloudinary(fssaiPhoto);
+  }
+
+  // Handle PAN Card Photo (optional)
+  const panCardPhoto = formData.get("panCardPhoto") as File;
+  if (panCardPhoto && panCardPhoto.size > 0) {
+    if (!panCardPhoto.type.startsWith("image/")) {
+      throw new Error("PAN Card Photo must be an image file");
+    }
+    if (panCardPhoto.size > 5 * 1024 * 1024) {
+      throw new Error("PAN Card Photo must be less than 5MB");
+    }
+    uploads.panCardPhotoSrc = await uploadToCloudinary(panCardPhoto);
+  }
+
+  return uploads;
+};
+
 // Function to validate required files
 export const validateRequiredFiles = (formData: FormData) => {
   const errors: string[] = [];
